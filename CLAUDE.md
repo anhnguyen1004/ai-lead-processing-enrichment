@@ -17,10 +17,10 @@ Scope decisions and open questions go in `docs/decisions.md`. Implemented rules 
 
 ## Commands (Windows / PowerShell)
 ```
-.venv\Scripts\Activate.ps1          # activate env
-pip install -r requirements-dev.txt # install
-pytest                              # run tests
-ruff check . ; ruff format .        # lint / format
+.\.venv\Scripts\Activate.ps1                    # activate env
+python -m pip install -r requirements-dev.txt   # install
+python -m pytest                                # run tests
+python -m ruff check . ; python -m ruff format . # lint / format
 ```
 
 ## Non-negotiable rules (from the BRD)

@@ -1,6 +1,6 @@
-# NovaGrowth Lead Processing (portfolio project)
+# NovaGrowth Lead Processing
 
-AI-assisted lead cleaning, deduplication, scoring and enrichment. This is a **self-initiated portfolio project that uses only synthetic data**.
+AI-assisted lead cleaning, deduplication, scoring and enrichment.
 The requirements are in [`docs/brd.md`](docs/brd.md).
 
 ## Setup (Windows)
