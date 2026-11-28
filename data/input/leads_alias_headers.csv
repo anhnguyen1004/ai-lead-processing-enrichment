@@ -1,0 +1,11 @@
+﻿fname,lname, EMAIL_ADDRESS ,organization,company_url,location_country,JOB TITLE,employees,lead_source,comments,utm_campaign,Favorite Color
+Marlow,Grant,marlow.grant@swiftfield.example,Swiftfield Studio,https://www.swiftfield.example,Canada,Chief Revenue Officer,1000+,LinkedIn,,spring_promo,blue
+Harper,Hart,harper.hart@bluegrove.example,Bluegrove Group,https://www.bluegrove.example,Brazil,Demand Generation Manager,1000+,Webinar,,q4_webinar,blue
+Cameron,Owens,cameron.owens@bluefield.example,Bluefield Labs,https://www.bluefield.example,Australia,Marketing Operations Lead,501-1000,Partner,,q4_webinar,green
+Sage,Price,sage.price@clearfield.example,Clearfield Analytics,https://www.clearfield.example,Brazil,Head of Marketing,501-1000,LinkedIn,,,blue
+Sage,Lyle,sage.lyle@maplespark.example,Maplespark Analytics,https://www.maplespark.example,Japan,Head of Marketing,11-50,Website,,,blue
+Kendall,Rowe,kendall.rowe@harborwave.example,Harborwave Media,https://www.harborwave.example,Australia,Head of Marketing,51-200,Webinar,,spring_promo,green
+Avery,Lowe,avery.lowe@atlasforge.example,Atlasforge Digital,https://www.atlasforge.example,Brazil,HR Business Partner,201-500,Event,,spring_promo,blue
+Cameron,Vance,cameron.vance@irongrove.example,Irongrove Media,https://www.irongrove.example,Japan,Demand Generation Manager,51-200,Event,,spring_promo,green
+Jesse,Owens,jesse.owens@maplepath.example,Maplepath Partners,https://www.maplepath.example,United States,Software Engineer,51-200,Referral,,spring_promo,blue
+Taylor,Marsh,taylor.marsh@maplegrove.example,Maplegrove Systems,https://www.maplegrove.example,United States,Designer,201-500,Partner,,spring_promo,green

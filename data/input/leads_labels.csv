@@ -1,0 +1,123 @@
+row,email_original,tags,at_ids,related_rows,description
+1,kendall.hale@lumenstack.example,clean;icp_low,AT-01;AT-09,,"Clean record, low ICP fit"
+2,cameron.nash@copperbridge.example,clean;icp_medium,AT-01,,"Clean record, medium ICP fit"
+3,emerson.owens@pixelfield.example,clean;icp_high,AT-01;AT-08,,"Clean record, high ICP fit"
+4,cameron.keane@atlasgrove.example,clean;icp_high,AT-01;AT-08,,"Clean record, high ICP fit"
+5,marlow.brooks@personalmail.example,possible_duplicate,AT-06;AT-19,28,"Same name+company, different email"
+6,reese.nash@atlasspark.example,clean;icp_medium,AT-01,,"Clean record, medium ICP fit"
+7,riley.owens@atlasspark.example,company_size_variation,AT-07,,Size as single number
+8,hayden.hayes@orbitforge.example,ai_edge_case;non_english_notes,AT-12,,Notes in Spanish
+9,sage.grant@willowloop.example,clean;icp_high,AT-01;AT-08,,"Clean record, high ICP fit"
+10,marlow.price@swiftfield.example,clean;icp_high,AT-01;AT-08,,"Clean record, high ICP fit"
+11,parker.noble@graniteforge.example,clean;icp_medium,AT-01,,"Clean record, medium ICP fit"
+12,kendall.rowe@ironpeak.example,clean;icp_high,AT-01;AT-08,,"Clean record, high ICP fit"
+13,taylor.irwin@bluebridge.example,ai_edge_case;quotes_commas,AT-12,,Quotes and commas inside a field
+14,jesse.nash@cedarfield.example,ai_edge_case;ambiguous_company,AT-12,,"Ambiguous one-word company, no website/industry"
+15,parker.lyle@coppergrove.example,clean;icp_medium,AT-01,,"Clean record, medium ICP fit"
+16,Avery.pace@atlaspath.example,exact_duplicate,AT-05,49,"Same email, first letter capitalised"
+17,emerson@silverforge,invalid_email,AT-03;AT-19,,Domain without TLD
+18,avery.glenn@echospark.example,country_variation,AT-07,,Country lower-case + spaces
+19,toby.kerr@cedargrove.example,missing_optional;blank_Last Name,AT-09,,Last name blank (optional)
+20,robin.hart@brightloop.example,company_size_variation,AT-07,,Open range not matching a category
+21,Emerson.Young@Maplewave.Example,exact_duplicate,AT-05,101,"Same email, title-cased"
+22,parker.noble@graniteforge.example,exact_duplicate;dup_group_3,AT-05,11,3-record dup group
+23,blake.nash@cedarfield.example,exact_duplicate,AT-05,79,"Exact same email, different source/title"
+24,taylor.vance@atlasbridge.example,clean;icp_high,AT-01;AT-08,,"Clean record, high ICP fit"
+25,marlow.price@,invalid_email,AT-03;AT-19,,Missing domain
+26,kendall.keane@willowpeak.example,website_variation,AT-04,,Broken scheme
+27,,possible_duplicate;blank_email,AT-02;AT-06,37,"Same name+company, email missing"
+28,marlow.brooks@silverstack.example,clean;icp_high,AT-01;AT-08,,"Clean record, high ICP fit"
+29,cameron.young.uk@willowspark.example,possible_duplicate;case_variation,AT-06,63,Name/company differ only by case/spaces
+30,elliot.reid@brightpeak.example,website_variation,AT-04,,http + trailing slash
+31,jesse.reid@summitgrove.example,clean;icp_low,AT-01;AT-09,,"Clean record, low ICP fit"
+32,rowan.foster@brightspark.example,clean;icp_medium,AT-01,,"Clean record, medium ICP fit"
+33,riley.glenn@copperforge.example,website_variation,AT-04,,Upper-case scheme/host + spaces
+34,dana.brooks@summitgrove.example,clean;icp_low,AT-01;AT-09,,"Clean record, low ICP fit"
+35,taylor.reid@cedarstack.example,company_size_variation,AT-07,,Range not matching a category
+36,casey.lane@ironpath.example,country_variation,AT-07,,Unmappable country
+37,riley.nash@mapleforge.example,clean;icp_medium,AT-01,,"Clean record, medium ICP fit"
+38,riley.lane@bluebridge.example,clean;icp_high,AT-01;AT-08,,"Clean record, high ICP fit"
+39,sage.irwin@harborspark.example,clean;icp_medium,AT-01,,"Clean record, medium ICP fit"
+40,skyler.shaw@atlaswave.example,missing_optional;whitespace_only,AT-09,,Job title is whitespace
+41,cameron.wade@willowspark.example,missing_optional;blank_Industry,AT-09,,Industry blank: industry factor cannot score
+42,jamie.hayes@ironpath.example,website_variation,AT-04,,"www + mixed case, no scheme"
+43,jesse hale@willowgrove.example,invalid_email,AT-03;AT-19,,Space inside local part
+44,jesse.wade@willowstack.example,clean;icp_high,AT-01;AT-08,,"Clean record, high ICP fit"
+45,kendall.rowe.work@clearpath.example,possible_duplicate,AT-06;AT-19,57,"Same name+company, different email"
+46,riley.brooks@cedarpeak.example,clean;icp_high,AT-01;AT-08,,"Clean record, high ICP fit"
+47,reese.nash@silverbridge.example,clean;icp_low,AT-01;AT-09,,"Clean record, low ICP fit"
+48,cameron.vance@willowpath.example,missing_optional;sparse,AT-09,,Only name/email/company present
+49,avery.pace@atlaspath.example,clean;icp_high,AT-01;AT-08,,"Clean record, high ICP fit"
+50,cameron.tate@blueforge.example,ai_edge_case;long_notes,AT-12,,Very long notes (~900 chars)
+51,drew.wade@maplefield.example,website_variation,AT-04,,Path and query string
+52,logan.foster@granitewave.example,missing_optional;blank_Website,AT-09,,Website blank (optional)
+53,taylor.vance@summitpath.example,clean;icp_low,AT-01;AT-09,,"Clean record, low ICP fit"
+54,jesse.nash@granitepeak.example,clean;icp_low,AT-01;AT-09,,"Clean record, low ICP fit"
+55,   ,blank_email,AT-02;AT-19,,Email whitespace-only
+56,morgan.marsh@atlasstack.example,country_variation,AT-07,,Country alias England -> United Kingdom?
+57,kendall.rowe@clearpath.example,clean;icp_high,AT-01;AT-08,,"Clean record, high ICP fit"
+58,sam.kerrcedarpath.example,invalid_email,AT-03;AT-19,,Missing @ sign
+59,emerson.owens@summitgrove.example,exact_duplicate,AT-05,87,Exact copy of the whole row
+60,skyler.vance@orbitspark.example,clean;icp_high,AT-01;AT-08,,"Clean record, high ICP fit"
+61,blake.lowe@copperforge.example,missing_optional;blank_Country,AT-09,,Country blank: geo factor cannot score
+62,alex.foster@summitloop.example,country_variation,AT-07,,Country alias UK
+63,cameron.young@willowspark.example,clean;icp_medium,AT-01,,"Clean record, medium ICP fit"
+64,sage.doyle@clearbridge.example,clean;icp_medium,AT-01,,"Clean record, medium ICP fit"
+65,sage.keane@pixelstack.example,company_size_variation,AT-07,,Unmappable size
+66,casey.lane@orbitforge.example,clean;icp_low,AT-01;AT-09,,"Clean record, low ICP fit"
+67,jesse.wade@irongrove.example,clean;icp_low,AT-01;AT-09,,"Clean record, low ICP fit"
+68,morgan.wade@copperloop.example,missing_optional;blank_Company Size,AT-09,,Company size blank: expect UNKNOWN
+69,harper.ellis@.example,invalid_email,AT-03;AT-19,,Domain starts with dot
+70,sage.hart@maplepath.example,clean;icp_low,AT-01;AT-09,,"Clean record, low ICP fit"
+71,riley.young@lumenwave.example,clean;icp_medium,AT-01,,"Clean record, medium ICP fit"
+72,drew.owens@pixelwave.example,clean;icp_low,AT-01;AT-09,,"Clean record, low ICP fit"
+73,casey.lyle@quantumfield.example,clean;icp_high,AT-01;AT-08,,"Clean record, high ICP fit"
+74,rowan.reid@summitfield.example,missing_optional;blank_Industry,AT-09,,Industry blank: industry factor cannot score
+75,skyler.glenn@lumenpeak.example,ai_edge_case;unicode_name,AT-12,,Accented characters and apostrophe
+76,casey.keane@silvergrove.example,company_size_variation,AT-07,,Size with 'to'
+77,marlow.lyle@brightloop.example,country_variation,AT-07,,Country alias USA
+78,rowan.moss@echopath.example,clean;icp_medium,AT-01,,"Clean record, medium ICP fit"
+79,blake.nash@cedarfield.example,clean;icp_high,AT-01;AT-08,,"Clean record, high ICP fit"
+80,toby.lane@harborpath.example,clean;icp_low,AT-01;AT-09,,"Clean record, low ICP fit"
+81,casey.tate@orbitloop.example,clean;icp_medium,AT-01,,"Clean record, medium ICP fit"
+82,hayden.doyle@swiftloop.example,clean;icp_high,AT-01;AT-08,,"Clean record, high ICP fit"
+83,logan.lane@blueloop.example,clean;icp_high,AT-01;AT-08,,"Clean record, high ICP fit"
+84,morgan.hart@swiftpeak.example,clean;icp_high,AT-01;AT-08,,"Clean record, high ICP fit"
+85,alex.young@bluewave.example,website_variation,AT-04,,Not a URL
+86,,blank_email,AT-02;AT-19,,Email blank
+87,emerson.owens@summitgrove.example,clean;icp_medium,AT-01,,"Clean record, medium ICP fit"
+88,dana.ellis@lumenpath.example,missing_optional;blank_Website,AT-09,,Website blank (optional)
+89,robin.keane@brightbridge.example,company_size_variation,AT-07,,Free text size
+90,elliot.rowe@silverfield.example,clean;icp_low,AT-01;AT-09,,"Clean record, low ICP fit"
+91,finley.vance@graniteforge.example,clean;icp_medium,AT-01,,"Clean record, medium ICP fit"
+92,drew.nash@quantumspark.example,website_variation,AT-04,,Space after scheme
+93,kendall.brooks@mapleloop.example,website_variation,AT-04,,Placeholder text
+94,mprice@swiftfield.example,possible_duplicate,AT-06;AT-19,10,"Same name+company, different email"
+95,logan.young@lumenpath.example,missing_optional;blank_First Name,AT-09,,First name blank (optional)
+96,avery.tate@swiftgrove.example,clean;icp_medium,AT-01,,"Clean record, medium ICP fit"
+97,casey.price@lumenwave.example,missing_optional;blank_Job Title,AT-09,,Job title blank: role factor cannot score
+98,hayden.irwin@bluepeak.example,country_variation,AT-07,,"Country alias u.s. (lower, dotted)"
+99,elliot.hale@orbitstack.example,negative_control,AT-06,106,"Same name, different company: not a dup"
+100,dana.glenn@harborbridge.example,clean;icp_low,AT-01;AT-09,,"Clean record, low ICP fit"
+101,emerson.young@maplewave.example,clean;icp_medium,AT-01,,"Clean record, medium ICP fit"
+102,reese.noble@brightpath.example,ai_edge_case;messy_industry,AT-12,,Free-text industry outside categories
+103,PARKER.NOBLE@GRANITEFORGE.EXAMPLE,exact_duplicate;dup_group_3,AT-05,11,3-record dup group
+104,skyler.hart@cedarstack.example,ai_edge_case;formula_injection,AT-12,,Spreadsheet formula injection in notes
+105,marlow.tate@pixelfield.example,ai_edge_case;prompt_injection,AT-12,,Prompt injection in notes
+106,elliot.hale@silvergrove.example,clean;icp_low,AT-01;AT-09,,"Clean record, low ICP fit"
+107,avery.tate@granitebridge.example,clean;icp_medium,AT-01,,"Clean record, medium ICP fit"
+108,parker.lowe@pixelspark.example,website_variation,AT-04,,"Bare domain, no scheme"
+109,alex.frost@orbitwave.example,clean;icp_high,AT-01;AT-08,,"Clean record, high ICP fit"
+110,blake.price@copperwave.example,clean;icp_low,AT-01;AT-09,,"Clean record, low ICP fit"
+111,ALEX.FROST@ORBITWAVE.EXAMPLE,exact_duplicate,AT-05,109,"Same email, upper-cased"
+112,,blank_email,AT-02;AT-19,,"Email blank, otherwise strong ICP lead"
+113,  morgan.frost@bluestack.example  ,exact_duplicate,AT-05,116,"Same email, surrounding whitespace"
+114,jesse.irwin@bluebridge.example,missing_optional;blank_Job Title,AT-09,,Job title blank: role factor cannot score
+115,jordan.wade@lumenpath.example,missing_optional;blank_Company Size,AT-09,,Company size blank: expect UNKNOWN
+116,morgan.frost@bluestack.example,clean;icp_high,AT-01;AT-08,,"Clean record, high ICP fit"
+117,drew.doyleson@harborpath.example,negative_control,AT-06,80,"Same company, different person: not a dup"
+118,quinn.hart@atlaspeak.example,missing_required;blank_Company,AT-02,,Company blank: required field missing
+119,emerson@@lumenstack.example,invalid_email,AT-03;AT-19,,Double @
+120,harper.reid@bluegrove.example,clean;icp_medium,AT-01,,"Clean record, medium ICP fit"
+121,harper.lane@willowbridge.example,missing_required;blank_Company,AT-02,,Company blank: required field missing
+122,kendall@ironpeak.example,possible_duplicate,AT-06;AT-19,12,"Same name+company, different email"
