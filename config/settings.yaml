@@ -1,0 +1,35 @@
+# FR-17: business rules & settings. Portfolio defaults, not client-approved (BRD §10).
+rule_version: "rules-v0.1"
+prompt_version: "prompt-v0.1"
+
+required_fields: [email, company_name]
+
+company_size_categories: ["1-10", "11-50", "51-200", "201-500", "501-1000", "1000+", "UNKNOWN"]
+
+icp:  # TODO: confirm in docs/decisions.md
+  industries: ["Software / SaaS", "Marketing / Advertising", "Professional Services"]
+  company_sizes: ["11-50", "51-200", "201-500"]
+  countries: ["United States", "United Kingdom", "Canada"]
+  job_title_keywords: ["marketing", "growth", "demand", "sales", "revenue"]
+
+scoring:
+  weights:
+    target_role: 25
+    target_company_size: 20
+    target_industry: 20
+    geographic_fit: 15
+    valid_contact: 10
+    website_present: 10
+  bands:  # inclusive lower bounds
+    high: 70
+    medium: 40
+    low: 0
+
+ai:
+  enabled: false  # overridden by ENABLE_AI_ENRICHMENT env var
+  max_retries: 2
+  timeout_seconds: 30
+
+io:
+  input_path: data/input/leads.csv
+  output_path: data/output/processed_leads.csv

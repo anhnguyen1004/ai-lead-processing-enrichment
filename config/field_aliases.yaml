@@ -1,0 +1,12 @@
+# FR-02: source column name (case-insensitive, trimmed) -> canonical field
+first_name: [First Name, first_name, fname]
+last_name: [Last Name, last_name, lname]
+email: [Email, email_address]
+company_name: [Company, organization]
+website: [Website, company_url]
+country: [Country, location_country]
+job_title: [Job Title, job_title, title]
+company_size: [Company Size, company_size, employees]
+industry: [Industry, industry]
+source: [Source, lead_source]
+notes: [Notes, notes, comments]
