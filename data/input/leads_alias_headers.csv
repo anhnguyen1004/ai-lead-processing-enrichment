@@ -1,11 +1,11 @@
 ﻿fname,lname, EMAIL_ADDRESS ,organization,company_url,location_country,JOB TITLE,employees,lead_source,comments,utm_campaign,Favorite Color
-Marlow,Grant,marlow.grant@swiftfield.example,Swiftfield Studio,https://www.swiftfield.example,Canada,Chief Revenue Officer,1000+,LinkedIn,,spring_promo,blue
-Harper,Hart,harper.hart@bluegrove.example,Bluegrove Group,https://www.bluegrove.example,Brazil,Demand Generation Manager,1000+,Webinar,,q4_webinar,blue
-Cameron,Owens,cameron.owens@bluefield.example,Bluefield Labs,https://www.bluefield.example,Australia,Marketing Operations Lead,501-1000,Partner,,q4_webinar,green
-Sage,Price,sage.price@clearfield.example,Clearfield Analytics,https://www.clearfield.example,Brazil,Head of Marketing,501-1000,LinkedIn,,,blue
-Sage,Lyle,sage.lyle@maplespark.example,Maplespark Analytics,https://www.maplespark.example,Japan,Head of Marketing,11-50,Website,,,blue
-Kendall,Rowe,kendall.rowe@harborwave.example,Harborwave Media,https://www.harborwave.example,Australia,Head of Marketing,51-200,Webinar,,spring_promo,green
-Avery,Lowe,avery.lowe@atlasforge.example,Atlasforge Digital,https://www.atlasforge.example,Brazil,HR Business Partner,201-500,Event,,spring_promo,blue
-Cameron,Vance,cameron.vance@irongrove.example,Irongrove Media,https://www.irongrove.example,Japan,Demand Generation Manager,51-200,Event,,spring_promo,green
+Kendall,Keane,kendall.keane@echoloop.example,Echoloop Labs,https://www.echoloop.example,United Kingdom,Salesforce Developer,501-1000,Event,,,green
+Logan,Tate,logan.tate@silverforge.example,Silverforge Labs,https://www.silverforge.example,Japan,Marketing Operations Lead,501-1000,Website,,,blue
+Reese,Irwin,reese.irwin@copperfield.example,Copperfield Group,https://www.copperfield.example,United Kingdom,Growth Marketing Manager,1-10,LinkedIn,,spring_promo,blue
+Drew,Ellis,drew.ellis@swiftpath.example,Swiftpath Digital,https://www.swiftpath.example,Australia,Software Engineer,11-50,Referral,,spring_promo,blue
+Reese,Rowe,reese.rowe@summitstack.example,Summitstack Systems,https://www.summitstack.example,Brazil,Chief Financial Officer,201-500,Event,,spring_promo,blue
+Cameron,Vance,cameron.vance@irongrove.example,Irongrove Media,https://www.irongrove.example,Japan,Chief Revenue Officer,51-200,Event,,spring_promo,green
 Jesse,Owens,jesse.owens@maplepath.example,Maplepath Partners,https://www.maplepath.example,United States,Software Engineer,51-200,Referral,,spring_promo,blue
-Taylor,Marsh,taylor.marsh@maplegrove.example,Maplegrove Systems,https://www.maplegrove.example,United States,Designer,201-500,Partner,,spring_promo,green
+Taylor,Marsh,taylor.marsh@maplegrove.example,Maplegrove Systems,https://www.maplegrove.example,United States,HR Business Partner,201-500,Partner,,spring_promo,green
+Drew,Tate,drew.tate@clearstack.example,Clearstack Partners,https://www.clearstack.example,United Kingdom,HR Business Partner,1-10,Website,,q4_webinar,blue
+Morgan,Rowe,morgan.rowe@granitespark.example,Granitespark Labs,https://www.granitespark.example,Germany,Head of Marketing,51-200,Webinar,,,blue

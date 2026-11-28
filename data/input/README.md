@@ -6,7 +6,7 @@ Change the script and regenerate instead. All companies use the reserved `.examp
 | File | Purpose | FR / AT |
 |---|---|---|
 | `leads.csv` | Main demo batch, 122 rows, standard headers, scenarios shuffled together | FR-01..07, AT-01..09, AT-12, AT-15 (run twice) |
-| `leads_labels.csv` | Answer key for `leads.csv`: `row` (1-based data row), tags, AT ids, `related_rows` (the original a duplicate points to), description | evaluation |
+| `leads_labels.csv` | Answer key for `leads.csv`. Scenario columns (`row`, tags, AT ids, `related_rows` = the row a copy was built from, description) plus `expected_*` outcomes: validation status and error fields, normalized email/website/country/size, duplicate status and `duplicate_of_row`, score, band, completeness %, missing factors, processing status | evaluation only, never given to the pipeline |
 | `leads_alias_headers.csv` | Alias headers (`fname`, `organization`, ` EMAIL_ADDRESS `...), unexpected `utm_campaign` / `Favorite Color` columns, no Industry column, UTF-8 BOM | FR-02, AT-14 |
 | `leads_missing_email_column.csv` | The required `Email` column is missing entirely | FR-01, FR-04 |
 | `leads_malformed_rows.csv` | Rows with too many or too few fields, a blank line, and an all-empty row mixed with good rows | FR-01, AT-17 |
@@ -25,5 +25,9 @@ Change the script and regenerate instead. All companies use the reserved `.examp
 | Country / company-size variations | 12 |
 | AI edge cases (prompt injection, formula injection, unicode, long notes...) | 8 |
 
-The labels record the *condition*, not the final status. Expected statuses depend on the
-policies that are still open in `docs/decisions.md` (required fields, ICP).
+`expected_*` values come from `scripts/expected_outcomes.py`, written from the decisions in
+`docs/decisions.md`. They check that the pipeline follows our rules, not that the rules are right
+for a real business. The primary of a duplicate group is the earliest valid record *in the shuffled
+file*, so a row whose description says "Clean record" can still be expected as `DUPLICATE` when its
+copy appears first. Trust `expected_duplicate_status` and `expected_duplicate_of_row`, not the description.
+Unscored rows (INVALID, DUPLICATE, POSSIBLE_DUPLICATE) have blank score columns.

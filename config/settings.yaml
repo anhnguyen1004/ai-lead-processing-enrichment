@@ -6,20 +6,47 @@ required_fields: [email, company_name]
 
 company_size_categories: ["1-10", "11-50", "51-200", "201-500", "501-1000", "1000+", "UNKNOWN"]
 
-icp:  # TODO: confirm in docs/decisions.md
+country_aliases:  # lower-case, whitespace-collapsed source value -> canonical; unmapped -> review
+  usa: "United States"
+  us: "United States"
+  u.s.: "United States"
+  u.s.a.: "United States"
+  united states: "United States"
+  united states of america: "United States"
+  uk: "United Kingdom"
+  u.k.: "United Kingdom"
+  england: "United Kingdom"
+  great britain: "United Kingdom"
+  united kingdom: "United Kingdom"
+  canada: "Canada"
+  germany: "Germany"
+  australia: "Australia"
+  france: "France"
+  japan: "Japan"
+  brazil: "Brazil"
+
+icp:  # decided 2026-11-28, see docs/decisions.md. Matching is binary per factor.
   industries: ["Software / SaaS", "Marketing / Advertising", "Professional Services"]
+  industry_aliases:  # lower-case source value -> category; anything else is not evaluable
+    saas: "Software / SaaS"
+    software: "Software / SaaS"
+    marketing: "Marketing / Advertising"
+    advertising: "Marketing / Advertising"
+    consulting: "Professional Services"
   company_sizes: ["11-50", "51-200", "201-500"]
   countries: ["United States", "United Kingdom", "Canada"]
-  job_title_keywords: ["marketing", "growth", "demand", "sales", "revenue"]
+  # Whole-word, case-insensitive match on job title (so "Salesforce Developer" does not match "sales").
+  # `chief` is deliberately absent: it would match CFO/COO. Chief Marketing/Revenue are covered by
+  # `marketing`, `revenue`, `cmo`, `cro`.
+  job_title_keywords:
+    [marketing, growth, demand, sales, revenue, founder, ceo, owner, cmo, cro]
 
 scoring:
-  weights:
-    target_role: 25
-    target_company_size: 20
-    target_industry: 20
-    geographic_fit: 15
-    valid_contact: 10
-    website_present: 10
+  weights:  # must sum to 100; invalid records are never scored, so no valid_contact factor
+    target_industry: 30
+    target_company_size: 25
+    geographic_fit: 25
+    target_role: 20
   bands:  # inclusive lower bounds
     high: 70
     medium: 40

@@ -7,7 +7,7 @@ Output is deterministic (fixed seed). Rerun with:  python scripts/generate_test_
 
 Files written:
 - leads.csv                        main demo batch (120 rows), standard headers
-- leads_labels.csv                 answer key for leads.csv: scenario tags, AT ids, related rows
+- leads_labels.csv                 answer key for leads.csv: scenario tags + expected_* outcomes
 - leads_alias_headers.csv          alias + unexpected columns, UTF-8 BOM (FR-02, AT-14)
 - leads_missing_email_column.csv   required column absent (FR-01 / FR-04)
 - leads_malformed_rows.csv         ragged rows / blank lines (FR-01, AT-17)
@@ -21,8 +21,14 @@ import random
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import yaml
+from expected_outcomes import duplicate_statuses, evaluate, processing_status, score
+
 SEED = 20261128
-OUT_DIR = Path(__file__).resolve().parents[1] / "data" / "input"
+ROOT = Path(__file__).resolve().parents[1]
+OUT_DIR = ROOT / "data" / "input"
+CFG = yaml.safe_load((ROOT / "config" / "settings.yaml").read_text(encoding="utf-8"))
+_ICP = CFG["icp"]
 
 HEADERS = [
     "First Name", "Last Name", "Email", "Company", "Website", "Country",
@@ -48,17 +54,21 @@ COMPANY_B = [
 ]  # fmt: skip
 COMPANY_C = ["Analytics", "Labs", "Digital", "Partners", "Systems", "Media", "Group", "Studio"]
 
-ICP_INDUSTRIES = ["Software / SaaS", "Marketing / Advertising", "Professional Services"]
+ICP_INDUSTRIES = _ICP["industries"]  # read from config so the data cannot drift from the ICP
 NON_ICP_INDUSTRIES = ["Manufacturing", "Healthcare", "Retail", "Education", "Logistics"]
-ICP_SIZES = ["11-50", "51-200", "201-500"]
+ICP_SIZES = _ICP["company_sizes"]
 NON_ICP_SIZES = ["1-10", "501-1000", "1000+"]
-ICP_COUNTRIES = ["United States", "United Kingdom", "Canada"]
+ICP_COUNTRIES = _ICP["countries"]
 NON_ICP_COUNTRIES = ["Germany", "Australia", "France", "Japan", "Brazil"]
 ICP_TITLES = [
     "Head of Marketing", "VP Growth", "Demand Generation Manager", "Sales Director",
     "Chief Revenue Officer", "Marketing Operations Lead", "Growth Marketing Manager",
+    "Founder & CEO", "CMO", "Owner",
 ]  # fmt: skip
-NON_ICP_TITLES = ["Software Engineer", "Office Manager", "CFO", "HR Business Partner", "Designer"]
+NON_ICP_TITLES = [
+    "Software Engineer", "Office Manager", "CFO", "Chief Financial Officer",
+    "HR Business Partner", "Designer", "Salesforce Developer",
+]  # fmt: skip
 SOURCES = ["Website", "Event", "Referral", "LinkedIn", "Webinar", "Partner"]
 
 
@@ -347,6 +357,55 @@ class Gen:
             self.add(v, ["ai_edge_case", tag], ["AT-12"], desc)
 
 
+LABEL_HEADERS = [
+    "row", "email_original", "tags", "at_ids", "related_rows", "description",
+    "expected_validation_status", "expected_validation_errors", "expected_email_normalized",
+    "expected_website_normalized", "expected_country_normalized",
+    "expected_company_size_normalized", "expected_duplicate_status", "expected_duplicate_of_row",
+    "expected_score", "expected_score_band", "expected_score_completeness_pct",
+    "expected_missing_factors", "expected_processing_status",
+]  # fmt: skip
+
+
+def build_labels(shuffled: list[Row], new_pos: dict[int, int]) -> list[list[str]]:
+    """Compute expected outcomes on the shuffled order (primary = earliest valid record)."""
+    values = [r.values for r in shuffled]
+    outcomes = [evaluate(v, CFG) for v in values]
+    dups = duplicate_statuses(values, outcomes)
+    out = []
+    for i, (r, o, (dup, dup_of)) in enumerate(zip(shuffled, outcomes, dups, strict=True), 1):
+        proc = processing_status(o, dup)
+        scored = proc in ("PROCESSED", "REVIEW_REQUIRED") and dup == "UNIQUE"
+        pts, pct, band, missing = score(r.values, o, CFG) if scored else (None, None, "", [])
+        check_intent(r, o, dup, proc)
+        out.append(
+            [
+                str(i), r.values["Email"], ";".join(r.tags), ";".join(r.at_ids),
+                ";".join(str(new_pos[x]) for x in r.related), r.description,
+                o.validation, ";".join(o.errors), o.email_norm, o.website_norm,
+                o.country_norm, o.size_norm, dup, "" if dup_of is None else str(dup_of),
+                "" if pts is None else str(pts), band, "" if pct is None else str(pct),
+                ";".join(missing), proc,
+            ]
+        )  # fmt: skip
+    return out
+
+
+def check_intent(r: Row, o, dup: str, proc: str) -> None:
+    """Cross-check the oracle against what each scenario was built to be."""
+    tags = set(r.tags)
+    if tags & {"invalid_email", "blank_email", "missing_required"}:
+        assert proc == "INVALID", (r.description, proc)
+    if "clean" in tags:
+        assert o.validation == "VALID", (r.description, o)  # may still be a dup of a later copy
+    if "negative_control" in tags:
+        assert dup == "UNIQUE", r.description
+    if "exact_duplicate" in tags:
+        assert dup in ("UNIQUE", "DUPLICATE"), r.description
+    if "possible_duplicate" in tags:
+        assert dup in ("UNIQUE", "POSSIBLE_DUPLICATE"), r.description
+
+
 def write_csv(path: Path, headers: list[str], rows: list[list[str]], bom: bool = False) -> None:
     with path.open("w", newline="", encoding="utf-8-sig" if bom else "utf-8") as f:
         w = csv.writer(f)
@@ -373,21 +432,7 @@ def main() -> None:
     shuffled = [g.rows[i] for i in order]
 
     write_csv(OUT_DIR / "leads.csv", HEADERS, [[r.values[h] for h in HEADERS] for r in shuffled])
-    write_csv(
-        OUT_DIR / "leads_labels.csv",
-        ["row", "email_original", "tags", "at_ids", "related_rows", "description"],
-        [
-            [
-                str(i),
-                r.values["Email"],
-                ";".join(r.tags),
-                ";".join(r.at_ids),
-                ";".join(str(new_pos[x]) for x in r.related),
-                r.description,
-            ]
-            for i, r in enumerate(shuffled, start=1)
-        ],
-    )
+    write_csv(OUT_DIR / "leads_labels.csv", LABEL_HEADERS, build_labels(shuffled, new_pos))
 
     # AT-16: corrected versions of rows whose email was invalid/blank.
     corrected = []
