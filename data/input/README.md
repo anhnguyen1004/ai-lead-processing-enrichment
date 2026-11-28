@@ -18,9 +18,9 @@ Change the script and regenerate instead. All companies use the reserved `.examp
 |---|---:|
 | Clean (20 high, 18 medium, 15 low ICP fit) | 53 |
 | Missing optional / required fields | 15 |
-| Invalid or blank email | 9 |
+| Invalid or blank email | 10 |
 | Exact email duplicates (includes one group of 3) | 8 |
-| Possible duplicates + 2 negative controls | 8 |
+| Possible duplicates + 2 negative controls | 7 |
 | Website variations | 9 |
 | Country / company-size variations | 12 |
 | AI edge cases (prompt injection, formula injection, unicode, long notes...) | 8 |

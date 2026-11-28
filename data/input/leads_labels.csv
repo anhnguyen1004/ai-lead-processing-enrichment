@@ -25,7 +25,7 @@ row,email_original,tags,at_ids,related_rows,description
 24,taylor.vance@atlasbridge.example,clean;icp_high,AT-01;AT-08,,"Clean record, high ICP fit"
 25,marlow.price@,invalid_email,AT-03;AT-19,,Missing domain
 26,kendall.keane@willowpeak.example,website_variation,AT-04,,Broken scheme
-27,,possible_duplicate;blank_email,AT-02;AT-06,37,"Same name+company, email missing"
+27,,blank_email;name_company_match_ignored,AT-02,,"Blank email, same name+company as another row: INVALID short-circuits dup check"
 28,marlow.brooks@silverstack.example,clean;icp_high,AT-01;AT-08,,"Clean record, high ICP fit"
 29,cameron.young.uk@willowspark.example,possible_duplicate;case_variation,AT-06,63,Name/company differ only by case/spaces
 30,elliot.reid@brightpeak.example,website_variation,AT-04,,http + trailing slash

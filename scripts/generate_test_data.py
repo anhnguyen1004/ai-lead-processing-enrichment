@@ -242,10 +242,9 @@ class Gen:
         v["Email"] = ""
         self.add(
             v,
-            ["possible_duplicate", "blank_email"],
-            ["AT-02", "AT-06"],
-            "Same name+company, email missing",
-            [originals[4]],
+            ["blank_email", "name_company_match_ignored"],
+            ["AT-02"],
+            "Blank email, same name+company as another row: INVALID short-circuits dup check",
         )
         v = self.get(originals[5])
         v["Email"] = v["Email"].replace("@", ".uk@")
