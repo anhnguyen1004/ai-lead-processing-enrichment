@@ -40,3 +40,21 @@ python -m ruff check . ; python -m ruff format . # lint / format
 - Keep it simple, because this is a Phase 1 portfolio demo (see BRD §7 out-of-scope).
 - When a rule is implemented or changed, update `docs/processing-rules.md`. When scope changes, update `docs/decisions.md`.
 - Report measured results only. Never present a BRD target as an achieved result.
+
+## Code Writing Standards
+- Write self-documenting code. Prefer descriptive names and clear structure
+  over explanatory comments.
+- Do not add comments that restate what code, variable names, function names,
+  or types already express.
+- Avoid narrating implementation steps in comments.
+- Comments should explain WHY, constraints, trade-offs, non-obvious behavior,
+  business rules, or workarounds — not WHAT the code does.
+- Add docstrings only when they provide meaningful information about the
+  public API, usage, contracts, side effects, or non-obvious behavior.
+- Do not add comments solely to make code appear more complete or educational.
+- Keep code concise, readable, and maintainable without sacrificing clarity.
+- Do not over-engineer solutions or introduce abstractions that aren't needed.
+- Before completing a task, review newly written code and remove unnecessary
+  comments, redundant docstrings, and needless complexity.
+- Preserve useful existing comments. Do not delete comments that document
+  important context or constraints.

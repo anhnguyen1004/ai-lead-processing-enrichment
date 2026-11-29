@@ -13,5 +13,11 @@ def test_stub_ai_client_returns_canned_response():
 
 def test_statuses_match_brd_fr12():
     assert {s.value for s in ProcessingStatus} == {
-        "NEW", "PROCESSING", "PROCESSED", "REVIEW_REQUIRED", "INVALID", "DUPLICATE", "FAILED",
+        "NEW",
+        "PROCESSING",
+        "PROCESSED",
+        "REVIEW_REQUIRED",
+        "INVALID",
+        "DUPLICATE",
+        "FAILED",
     }
