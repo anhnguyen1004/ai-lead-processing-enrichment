@@ -51,9 +51,17 @@ def test_country(raw, expected, cfg):
 @pytest.mark.parametrize(
     ("raw", "expected"),
     [
-        ("11-50", "11-50"), ("11 - 50", "11-50"), ("11 to 50", "11-50"), ("11–50", "11-50"),
-        ("50", "11-50"), ("1500", "1000+"), ("", "UNKNOWN"),
-        ("10-50", None), ("500+", None), ("huge", None), ("approx. 200 employees", None),
+        ("11-50", "11-50"),
+        ("11 - 50", "11-50"),
+        ("11 to 50", "11-50"),
+        ("11–50", "11-50"),
+        ("50", "11-50"),
+        ("1500", "1000+"),
+        ("", "UNKNOWN"),
+        ("10-50", None),
+        ("500+", None),
+        ("huge", None),
+        ("approx. 200 employees", None),
     ],
 )
 def test_company_size(raw, expected):

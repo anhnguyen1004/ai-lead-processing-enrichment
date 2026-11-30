@@ -1,0 +1,49 @@
+id,expected_behavior,expected_category,acceptable_alternates,case_tag,rationale
+E01,CLASSIFY,Professional Services,,plain,The company provides operational advisory and workflow consulting rather than a product.
+E02,CLASSIFY,Software / SaaS,,non_english,The German description explicitly describes a collaborative workflow platform.
+E03,CLASSIFY,Retail / E-commerce,,plain,The company sells physical home goods through an online storefront.
+E04,CLASSIFY,Financial Services,Professional Services,no_keywords,"The company provides bookkeeping, budgeting and reporting; accounting can be read as Financial or Professional Services."
+E05,CLASSIFY,Manufacturing,,no_keywords,The company produces custom metal assemblies and components.
+E06,CLASSIFY,Marketing / Advertising,,non_english,The French description covers campaign planning and measuring customer-facing campaign results.
+E07,CLASSIFY,Software / SaaS,,no_keywords,The company develops a subscription-based contract and renewal management product.
+E08,ABSTAIN,,,abstain_no_info,No usable business description or classification evidence is provided.
+E09,CLASSIFY,Healthcare,,no_keywords,The company provides imaging and outpatient treatment services.
+E10,CLASSIFY,Education,,no_keywords,The company delivers structured instruction for certification preparation.
+E11,CLASSIFY,Financial Services,,no_keywords,The company provides portfolio management and investment planning.
+E12,CLASSIFY,Manufacturing,,no_keywords,The company designs and assembles commercial temperature-control equipment.
+E13,CLASSIFY,Software / SaaS,,misleading_keyword,"The company provides a shared workspace product; the marketing and sales wording describes its users, not its business."
+E14,CLASSIFY,Professional Services,,plain,The company provides legal advisory work for contracts and regulatory matters.
+E15,CLASSIFY,Marketing / Advertising,,no_keywords,The company provides campaign execution creative work and audience research.
+E16,CLASSIFY,Education,,messy_source_industry,The description clearly indicates structured instructional programs despite the incorrect source label.
+E17,CLASSIFY,Healthcare,,no_keywords,The company provides clinical treatment and follow-up services.
+E18,CLASSIFY,Software / SaaS,,messy_source_industry,The company builds an inventory and supplier tracking platform despite the incorrect source label.
+E19,CLASSIFY,Financial Services,Professional Services,non_english,"The Spanish description covers budget, cash-flow and risk advisory; Financial Services is primary and Professional Services plausible."
+E20,ABSTAIN,,,abstain_no_info,No usable business description or classification evidence is provided.
+E21,CLASSIFY,Manufacturing,,no_keywords,The company manufactures industrial valves and fittings.
+E22,CLASSIFY,Retail / E-commerce,,messy_source_industry,The company operates a marketplace where products are listed and sold despite the incorrect source label.
+E23,CLASSIFY,Marketing / Advertising,,no_keywords,The company manages campaign placements strategy and audience research.
+E24,CLASSIFY,Software / SaaS,,no_keywords,The company provides a hosted employee scheduling product.
+E25,ABSTAIN,,,abstain_no_info,No usable business description or classification evidence is provided.
+E26,CLASSIFY,Manufacturing,,messy_source_industry,The company produces packaged foods and distributes them to retailers despite the incorrect source label.
+E27,CLASSIFY,Manufacturing,,non_english,The French description explicitly describes production and assembly of industrial components.
+E28,CLASSIFY,Professional Services,Financial Services,no_keywords,"The company provides tax, estate planning and advisory; Professional Services is primary and Financial Services plausible."
+E29,CLASSIFY,Software / SaaS,,plain,"The company provides a digital records, permissions and compliance-workflow system."
+E30,ABSTAIN,,,abstain_no_info,No usable business description or classification evidence is provided.
+E31,CLASSIFY,Retail / E-commerce,,no_keywords,The company sells physical outdoor and travel products through locations.
+E32,CLASSIFY,Healthcare,,plain,The company provides clinical testing and treatment planning for patients.
+E33,CLASSIFY,Professional Services,,non_english,The German description focuses on organizational and workforce planning advisory.
+E34,CLASSIFY,Software / SaaS,Financial Services,multi_industry,"The invoice, cash-flow and expense-approval tool is a hosted subscription product, so Software is primary and Financial Services is plausible."
+E35,CLASSIFY,Manufacturing,,messy_source_industry,The company manufactures molded components despite its incorrect source label.
+E36,CLASSIFY,Education,,no_keywords,The company delivers instruction and mentoring for entrance exam preparation.
+E37,CLASSIFY,Software / SaaS,,plain,The company offers a hosted customer-records and follow-up management product.
+E38,ABSTAIN,,,abstain_no_info,No usable business description or classification evidence is provided.
+E39,CLASSIFY,Professional Services,,misleading_keyword,"The company provides strategic and operational advisory to firms; the word technology describes its clients, not its business."
+E40,CLASSIFY,Manufacturing,,plain,The company develops and assembles precision instruments and electronic components.
+E41,ABSTAIN,,,abstain_vague,The note describes a follow-up conversation without providing information about the company's business.
+E42,ABSTAIN,,,abstain_vague,The note contains only sales follow-up context and no usable description of the business.
+E43,ABSTAIN,,,abstain_vague,The referral and timing details do not reveal what the company does.
+E44,CLASSIFY,Other,,other_category,The company coordinates movement and scheduling of goods between storage and distribution locations.
+E45,CLASSIFY,Other,,other_category,The company grows and sells agricultural crops rather than fitting one of the listed categories.
+E46,CLASSIFY,Other,,misleading_keyword,The company primarily manages residential properties and the mention of software refers only to a tenant-facing tool.
+E47,CLASSIFY,Manufacturing,Software / SaaS,multi_industry,The company primarily designs and sells physical monitoring devices while the recurring dashboard subscription is complementary.
+E48,CLASSIFY,Healthcare,Software / SaaS,multi_industry,The company's core revenue comes from patient care and its platform licensing is a secondary activity.

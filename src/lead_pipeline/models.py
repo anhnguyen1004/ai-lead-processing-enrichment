@@ -28,6 +28,13 @@ class DuplicateStatus(StrEnum):
     NOT_CHECKED = "NOT_CHECKED"
 
 
+class AIStatus(StrEnum):
+    SUCCESS = "SUCCESS"
+    UNCERTAIN = "UNCERTAIN"
+    FAILED = "FAILED"
+    SKIPPED = "SKIPPED"
+
+
 class FieldError(BaseModel):
     field: str
     reason: str
@@ -69,3 +76,15 @@ class LeadRecord(BaseModel):
     rule_version: str = ""
     processing_status: ProcessingStatus = ProcessingStatus.NEW
     error_message: str = ""
+
+    ai_status: AIStatus = AIStatus.SKIPPED
+    ai_error: str = ""  # failure or skip category; never raw model or provider text
+    ai_model: str = ""
+    ai_prompt_version: str = ""
+    ai_attempts: int = 0
+    ai_industry_category: str = ""
+    ai_company_summary: str = ""
+    ai_business_relevance: str = ""
+    ai_potential_use_case: str = ""
+    ai_confidence: str = ""  # the model's own claim, kept for transparency, not trusted
+    ai_limitations: str = ""

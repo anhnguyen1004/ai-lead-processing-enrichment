@@ -56,3 +56,6 @@ def validate_config(cfg: dict[str, Any]) -> None:
     unknown = set(cfg["required_fields"]) - set(cfg["field_aliases"])
     if unknown:
         raise ConfigError(f"required_fields not in field_aliases: {sorted(unknown)}")
+    categories = cfg["ai"]["industry_categories"]
+    if "Other" not in categories:
+        raise ConfigError("ai.industry_categories must include 'Other' for abstention")

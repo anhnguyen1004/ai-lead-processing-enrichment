@@ -4,11 +4,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from lead_pipeline.ai_client import AIClient, build_client
 from lead_pipeline.dedupe import detect_duplicates
+from lead_pipeline.enrich import enrich_record
 from lead_pipeline.ids import assign_lead_ids
 from lead_pipeline.ingest import IngestError, RowIssue, read_csv
 from lead_pipeline.mapping import apply_mapping, map_columns
 from lead_pipeline.models import (
+    AIStatus,
     DuplicateStatus,
     LeadRecord,
     ProcessingStatus,
@@ -35,6 +38,10 @@ class BatchResult:
     quarantined: list[RowIssue] = field(default_factory=list)
     blank_rows: int = 0
     unknown_columns: list[str] = field(default_factory=list)
+
+    @property
+    def ai_calls(self) -> int:
+        return sum(rec.ai_attempts for rec in self.records)
 
 
 def derive_status(validation: ValidationStatus, duplicate: DuplicateStatus) -> ProcessingStatus:
@@ -75,8 +82,30 @@ def _build_record(
     )
 
 
-def process_batch(path: Path, cfg: dict[str, Any]) -> BatchResult:
-    """Run FR-01..FR-07 on one CSV. A bad record becomes FAILED; it never stops the batch.
+def _enrich(rec: LeadRecord, client: AIClient | None, cfg: dict[str, Any]) -> None:
+    """AI enrichment for scored records only; it never changes processing status or score."""
+    if rec.score is None:
+        rec.ai_error = "not_scored"
+    elif client is None:
+        rec.ai_error = "disabled"
+    else:
+        try:
+            enrich_record(rec, client, cfg)
+        except (ValueError, KeyError, TypeError) as exc:
+            rec.ai_status = AIStatus.FAILED
+            rec.ai_error = f"{type(exc).__name__} while enriching"
+
+
+def process_batch(
+    path: Path, cfg: dict[str, Any], ai_client: AIClient | None = None
+) -> BatchResult:
+    """Run FR-01..FR-09 on one CSV. A bad record becomes FAILED; it never stops the batch.
+
+    Args:
+        path: Input CSV.
+        cfg: Loaded config.
+        ai_client: Enrichment client. Defaults to the configured provider, or none when
+            AI enrichment is disabled.
 
     Raises:
         IngestError: File-level problems (unreadable, no header, missing required column).
@@ -90,6 +119,7 @@ def process_batch(path: Path, cfg: dict[str, Any]) -> BatchResult:
         )
 
     row_numbers = [n for n, _ in ingested.rows]
+    client = ai_client or build_client(cfg)
     ids = assign_lead_ids(ingested.source_file, row_numbers)
     records: list[LeadRecord] = []
     for (row_number, values), lead_id in zip(ingested.rows, ids, strict=True):
@@ -126,6 +156,7 @@ def process_batch(path: Path, cfg: dict[str, Any]) -> BatchResult:
             rec.score_completeness_pct = result.completeness_pct
             rec.missing_factors, rec.score_reasons = result.missing_factors, result.reasons
             rec.rule_version = result.rule_version
+        _enrich(rec, client, cfg)
     return BatchResult(
         records=records,
         quarantined=ingested.quarantined,

@@ -54,8 +54,23 @@ scoring:
 
 ai:
   enabled: false  # overridden by ENABLE_AI_ENRICHMENT env var
+  provider: anthropic
+  model: claude-haiku-5-5
   max_retries: 2
   timeout_seconds: 30
+  max_output_tokens: 600
+  max_notes_chars: 500  # notes beyond this are cut before being sent
+  min_notes_chars: 30  # shorter notes with no source industry cap the result at UNCERTAIN
+  industry_categories:
+    - Software / SaaS
+    - Marketing / Advertising
+    - Professional Services
+    - Financial Services
+    - Healthcare
+    - Manufacturing
+    - Retail / E-commerce
+    - Education
+    - Other
 
 io:
   input_path: data/input/leads.csv

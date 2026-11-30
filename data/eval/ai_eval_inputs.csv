@@ -1,0 +1,49 @@
+id,company_name,website,source_industry,country,company_size,notes
+E01,Verrin Group,verrin.example,,United States,11-50,Helps regional firms redesign internal workflows and improve operational efficiency.
+E02,Northlark,northlark.example,,Germany,51-200,Wir entwickeln eine Plattform zur Verwaltung von Arbeitsabläufen und zur Zusammenarbeit zwischen verteilten Teams.
+E03,Teak & Rowe,teakrowe.example,,United Kingdom,11-50,They sell curated home goods through their own online storefront and ship orders across several countries.
+E04,Orvessa,orvessa.example,,Canada,51-200,"Its team provides outsourced bookkeeping, budgeting support and reporting for growing businesses."
+E05,Brindle Works,brindle.example,,United States,201-500,Produces custom metal brackets and assemblies for equipment makers.
+E06,Mavelo,mavelo.example,,France,11-50,Nous aidons les entreprises à planifier leurs campagnes et à mesurer les résultats de leurs actions auprès des clients.
+E07,Quenby,quenby.example,services,Australia,11-50,The team builds subscription-based tools that help organizations manage contracts and track renewals.
+E08,Solmere,solmere.example,,United States,, 
+E09,Arden Vale,ardenvale.example,,United Kingdom,51-200,Provides diagnostic imaging and outpatient treatment services through several locations.
+E10,Kestrelon,kestrelon.example,,Singapore,11-50,Offers a structured learning program for adults preparing for professional certification exams.
+E11,Velmora,velmora.example,,United States,51-200,Its analysts help clients manage portfolios and plan long-term investment strategies.
+E12,Draycott,draycott.example,,Germany,201-500,Designs and assembles temperature-control equipment for commercial buildings.
+E13,Elowen Systems,elowen.example,operations,United States,11-50,"We give marketing and sales teams a shared workspace to organize projects, approvals and recurring tasks."
+E14,Fenwick Harbor,fenwick.example,,Canada,11-50,Provides legal advisory services for contracts mergers and regulatory matters.
+E15,Caldris,caldris.example,,United States,51-200,Offers recurring campaigns and creative services to help brands increase customer engagement.
+E16,Renvar,renvar.example,consulting,Australia,51-200,Its instructors deliver hands-on courses in data analysis and business operations.
+E17,Avenlow,avenlow.example,,United States,11-50,The company operates a network of clinicians who provide treatment and follow-up care for chronic conditions.
+E18,Thornmere,thornmere.example,advertising,United Kingdom,51-200,Develops a cloud-based platform for tracking inventory orders and supplier records.
+E19,Caledune,caledune.example,,Spain,11-50,"Ofrecemos asesoramiento para planificar el presupuesto, gestionar el flujo de caja y reducir riesgos de pequeñas empresas."
+E20,Bexford,bexford.example,,United States,,
+E21,Halvick,halvick.example,,United States,201-500,Makes precision valves and fittings used in industrial fluid systems.
+E22,Juniper Quay,juniperquay.example,consulting,Canada,11-50,Operates a digital marketplace where independent makers list products and buyers place orders.
+E23,Rovellis,rovellis.example,,United States,51-200,The team manages paid placements content strategy and audience research for clients in multiple sectors.
+E24,Merrowin,merrowin.example,,Ireland,11-50,Provides a hosted tool for managing employee schedules time-off requests and shift changes.
+E25,Althune,althune.example,,United States,11-50, 
+E26,Braventon,braventon.example,education,United States,201-500,Produces packaged specialty foods and distributes them to regional grocery chains.
+E27,Corvane,corvane.example,,France,51-200,Nous fabriquons des pièces sur mesure et réalisons l'assemblage de composants destinés à des équipements industriels.
+E28,Eastmere,eastmere.example,,United States,11-50,Provides tax preparation estate planning and advisory support for individuals and small businesses.
+E29,Paldrin,paldrin.example,,United States,51-200,Its team maintains a digital system that helps organizations manage records permissions and compliance workflows.
+E30,Westervane,westervane.example,,United States,11-50,
+E31,Luthen,luthen.example,,United States,201-500,Operates several physical locations selling outdoor gear and travel accessories.
+E32,Oakspire,oakspire.example,,United States,11-50,Provides testing analysis and treatment planning for patients with sleep-related conditions.
+E33,Marrowick,marrowick.example,,United Kingdom,51-200,Wir beraten Unternehmen bei der Gestaltung von Prozessen der Personalplanung und der organisatorischen Entwicklung.
+E34,Denvaris,denvaris.example,,United States,11-50,Offers a subscription service for tracking invoices cash flow forecasts and expense approvals.
+E35,Crestvale,crestvale.example,software,United States,201-500,Operates a facility that converts raw materials into molded components used in household appliances.
+E36,Talven Row,talvenrow.example,,United States,51-200,Provides tailored instruction and mentoring for students preparing for university entrance examinations.
+E37,Orlune,orlune.example,,United States,11-50,Offers a hosted service for managing customer records pipeline updates and follow-up reminders.
+E38,Westhaven,westhaven.example,,United States,51-200, 
+E39,Silvarn,silvarn.example,,United States,11-50,Provides strategic planning operational assessments and implementation support to mid-sized technology firms.
+E40,Nyvale,nyvale.example,,Japan,11-50,Its team develops precision instruments and assembles electronic components for specialized equipment.
+E41,Tavik,tavik.example,,Canada,11-50,We crossed paths at an event last quarter and they asked us to reconnect once their internal planning is done.
+E42,Orbit,orbit.example,business,United States,51-200,They are reviewing a few options and requested a short follow-up next week. No details about their current setup were shared.
+E43,Elmora,elmora.example,,Australia,1-10,"Got the introduction through a mutual partner. Timing is a bit uncertain, but they are open to a conversation later this year."
+E44,Dasken,dasken.example,,Netherlands,201-500,"They coordinate shipments of goods between regional storage sites and distribution hubs, handling scheduling and tracking for customers."
+E45,Farune,farune.example,retail,Kenya,51-200,"The team grows several varieties of grain and legumes on leased land, then sells the harvested crop to food processors and regional buyers."
+E46,Veltric,veltric.example,,United States,51-200,"They oversee residential buildings, handle tenant renewals and coordinate maintenance requests. Residents can use software to submit requests and pay monthly charges."
+E47,Norvella,norvella.example,,United States,11-50,Their main business is designing and selling compact monitoring devices for commercial facilities. Customers also receive a recurring subscription for a dashboard that collects device readings and generates alerts.
+E48,Kesvara,kesvara.example,Software / SaaS,United Kingdom,51-200,"They operate a network of clinics providing consultations and treatment for patients. Most revenue comes from patient care, though they also license their appointment and patient scheduling platform to independent clinics."

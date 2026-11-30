@@ -56,3 +56,15 @@ Results: `validation_status/errors`, `duplicate_status/of`, `score, score_band, 
 
 ## Status transitions (FR-12) — `pipeline.derive_status`
 INVALID -> `INVALID`; DUPLICATE -> `DUPLICATE`; POSSIBLE_DUPLICATE or validation REVIEW -> `REVIEW_REQUIRED`; otherwise `PROCESSED`. An unexpected exception while preparing/scoring one record -> `FAILED` (batch continues). Retries, logging and persistence: not yet implemented.
+
+## AI enrichment (FR-08) and output validation (FR-09) — `enrich.py`, `ai_client.py`
+- Optional: off unless `ai.enabled` or `ENABLE_AI_ENRICHMENT` is true. Provider and model are config (`ai.provider`, `ai.model`; default Anthropic, `claude-haiku-5-5`). Key comes from `ANTHROPIC_API_KEY`.
+- Only scored records (UNIQUE, not INVALID/FAILED) are enriched. Others get `ai_status = SKIPPED` with `ai_error` = `not_scored`; with AI off, `disabled`.
+- Sent to the model: company name, normalized website, source industry, country, company size and notes (cut at `ai.max_notes_chars`). Names, emails and job titles are never sent. Data-block markers are stripped from every field; the prompt tells the model the block is untrusted.
+- No notes and no source industry: model not called, `SKIPPED` / `insufficient_input`.
+- Output must be one JSON object with exactly: `industry_category` (closed list `ai.industry_categories`), `company_summary`, `business_relevance`, `potential_use_case`, `confidence` (low/medium/high), `limitations`. Text fields are length-capped; extra keys are rejected. Fenced JSON is tolerated.
+- Failure categories (`ai_error`): `invalid_json`, `schema_invalid`, `invalid_category`, `call_error:<ExceptionClass>`. Up to `ai.max_retries` retries (1 + 2 attempts by default), no backoff. After that `ai_status = FAILED` and all `ai_*` content fields stay blank. Raw model or provider text is never stored or logged.
+- Valid output is `UNCERTAIN` (kept, `ai_error` = reason, treat as unverified) when, in order: notes shorter than `ai.min_notes_chars` with no source industry (`sparse_input`); category `Other` (`other_category`); confidence `low` (`low_confidence`); the summary, relevance or use case claims the company is verified/confirmed (`verification_claim`; "not verified" is allowed). Otherwise `SUCCESS`. A high model confidence alone never beats these checks.
+- `ai_*` fields are separate from facts: AI never changes input fields, validation, duplicate status, score or `processing_status`.
+- `BatchResult.ai_calls` counts model attempts (NFR-06). `ai_model` and `ai_prompt_version` are stored per record.
+- Evaluation: `scripts/run_ai_eval.py` runs `data/eval` against the real API (manual, costs money). No results are recorded yet.
