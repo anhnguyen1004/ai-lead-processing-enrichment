@@ -5,6 +5,7 @@ model's confidence alone never makes a result SUCCESS. Enrichment never touches 
 validation, duplicate status, score or processing status (decisions.md, 2026-11-29).
 """
 
+import hashlib
 import json
 import re
 from typing import Any, Literal
@@ -86,6 +87,12 @@ def build_prompt(record: LeadRecord, cfg: dict[str, Any]) -> str:
         categories=json.dumps(ai["industry_categories"]),
         data=json.dumps(safe, ensure_ascii=False, indent=2),
     )
+
+
+def ai_input_hash(record: LeadRecord, cfg: dict[str, Any]) -> str:
+    """Fingerprint of everything that shapes the model's answer: prompt, model, prompt version."""
+    material = "\n".join([cfg["ai"]["model"], cfg["prompt_version"], build_prompt(record, cfg)])
+    return hashlib.sha256(material.encode("utf-8")).hexdigest()[:16]
 
 
 def parse_ai_output(raw: str, categories: list[str]) -> AIEnrichment:

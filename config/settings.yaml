@@ -56,7 +56,8 @@ ai:
   enabled: false  # overridden by ENABLE_AI_ENRICHMENT env var
   provider: anthropic
   model: claude-haiku-5-5
-  max_retries: 2
+  max_retries: 2  # extra attempts inside one run
+  max_retry_runs: 3  # retry-failed runs allowed per record, counted across runs
   timeout_seconds: 30
   max_output_tokens: 600
   max_notes_chars: 500  # notes beyond this are cut before being sent

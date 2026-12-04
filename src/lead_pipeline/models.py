@@ -35,6 +35,12 @@ class AIStatus(StrEnum):
     SKIPPED = "SKIPPED"
 
 
+class ReviewStatus(StrEnum):
+    NOT_REQUIRED = "NOT_REQUIRED"
+    DATA_REVIEW = "DATA_REVIEW"
+    AI_CHECK = "AI_CHECK"
+
+
 class FieldError(BaseModel):
     field: str
     reason: str
@@ -75,6 +81,8 @@ class LeadRecord(BaseModel):
     missing_factors: list[str] = Field(default_factory=list)
     rule_version: str = ""
     processing_status: ProcessingStatus = ProcessingStatus.NEW
+    review_status: ReviewStatus = ReviewStatus.NOT_REQUIRED
+    review_reasons: list[str] = Field(default_factory=list)
     error_message: str = ""
 
     ai_status: AIStatus = AIStatus.SKIPPED
@@ -82,6 +90,8 @@ class LeadRecord(BaseModel):
     ai_model: str = ""
     ai_prompt_version: str = ""
     ai_attempts: int = 0
+    ai_input_hash: str = ""  # fingerprint of what the model saw; lets a rerun reuse a result
+    retry_count: int = 0  # retry runs spent on a failed AI result, persisted across runs
     ai_industry_category: str = ""
     ai_company_summary: str = ""
     ai_business_relevance: str = ""

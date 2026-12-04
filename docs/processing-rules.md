@@ -68,3 +68,32 @@ INVALID -> `INVALID`; DUPLICATE -> `DUPLICATE`; POSSIBLE_DUPLICATE or validation
 - `ai_*` fields are separate from facts: AI never changes input fields, validation, duplicate status, score or `processing_status`.
 - `BatchResult.ai_calls` counts model attempts (NFR-06). `ai_model` and `ai_prompt_version` are stored per record.
 - Evaluation: `scripts/run_ai_eval.py` runs `data/eval` against the real API (manual, costs money). No results are recorded yet.
+
+## Review queue (FR-10)
+`review_status` is separate from `processing_status`; `review_reasons` lists category and field names only, never values.
+- `DATA_REVIEW`: processing FAILED (safe error summary), validation REVIEW (one reason per field error, e.g. `country: unsupported country`), or POSSIBLE_DUPLICATE (`possible_duplicate_of: <lead_id>`).
+- `AI_CHECK`: no data problem, but `ai_status` is UNCERTAIN or FAILED (`ai_uncertain: low_confidence`). `processing_status` is not changed by AI outcomes. If a record has both, it is `DATA_REVIEW` with data reasons first, then AI reasons.
+- `NOT_REQUIRED`: everything else, including INVALID and DUPLICATE, which are found by `processing_status`, not queued.
+- Correction and reprocessing workflow: not yet defined. An AI_CHECK reason shows `(retry runs: n)` once retries were spent.
+
+## Output and reruns (FR-11, FR-13)
+Run: `python -m lead_pipeline [--input FILE] [--output-dir DIR] [--retry-failed]`. Files in `data/output/` (git-ignored):
+- `processed_leads.csv`: one row per `lead_id`, columns in `OUTPUT_COLUMNS` (`output.py`). The BRD column list plus `source_file`, `row_number`, `job_title`, `company_size_normalized`, `score_completeness_pct`, `review_reasons` and the AI audit fields (`ai_error`, `ai_confidence`, `ai_limitations`, `ai_model`, `ai_attempts`, `ai_input_hash`, `retry_count`). `validation_errors` and `review_reasons` are joined with `; `. A blank `score` means not scored.
+- `review_queue.csv`: the rows with `review_status` DATA_REVIEW or AI_CHECK, rebuilt from the full output on every run.
+- `quarantine.csv`: ragged input rows (no `lead_id`), replaced per source file.
+- `run_summary.json`: counts of this run (statuses, AI calls, rows inserted, updated and kept from other runs).
+
+Upsert: rows are replaced by `lead_id`, new ones added, rows from other runs kept. Writes go to a temp file and are renamed, so a failed write leaves the previous file. The input file is only read. Cells that begin with `=`, `+`, `-` or `@` get a leading `'` so Excel cannot run them as formulas; the output is for viewing, and the input still holds the exact original.
+
+Reruns: deterministic stages are recomputed every run, so a rule change (`rule_version`) rewrites the rows of the batch; rows of other files are not touched. The AI result of a previous run is reused only when `ai_input_hash` matches (model, `prompt_version` and the prompt built from the record are unchanged) and its status was SUCCESS or UNCERTAIN. A changed input or prompt version calls the model again and resets `retry_count`. A previous FAILED result is kept as is, and is called again only with `--retry-failed` while `retry_count < ai.max_retry_runs` (3); each such run adds 1. Reordering or deleting rows in a source file changes row-based `lead_ids`; append rows instead. Duplicate detection looks inside one batch only, so a lead repeated across two files is not flagged yet.
+
+## Output and reruns (FR-11, FR-13)
+Run: `python -m lead_pipeline [--input FILE] [--output-dir DIR] [--retry-failed]`. Files in `data/output/` (git-ignored):
+- `processed_leads.csv`: one row per `lead_id`, columns in `OUTPUT_COLUMNS` (`output.py`). The BRD column list plus `source_file`, `row_number`, `job_title`, `company_size_normalized`, `score_completeness_pct`, `review_reasons` and the AI audit fields (`ai_error`, `ai_confidence`, `ai_limitations`, `ai_model`, `ai_attempts`, `ai_input_hash`, `retry_count`). `validation_errors` and `review_reasons` are joined with `; `. A blank `score` means not scored.
+- `review_queue.csv`: the rows with `review_status` DATA_REVIEW or AI_CHECK, rebuilt from the full output on every run.
+- `quarantine.csv`: ragged input rows (no `lead_id`), replaced per source file.
+- `run_summary.json`: counts of this run (statuses, AI calls, rows inserted, updated and kept from other runs).
+
+Upsert: rows are replaced by `lead_id`, new ones added, rows from other runs kept. Writes go to a temp file and are renamed, so a failed write leaves the previous file. The input file is only read. Cells that begin with `=`, `+`, `-` or `@` get a leading `'` so Excel cannot run them as formulas; the output is for viewing, and the input still holds the exact original.
+
+Reruns: deterministic stages are recomputed every run, so a rule change (`rule_version`) rewrites the rows of the batch; rows of other files are not touched. The AI result of a previous run is reused only when `ai_input_hash` matches (model, `prompt_version` and the prompt built from the record are unchanged) and its status was SUCCESS or UNCERTAIN. A changed input or prompt version calls the model again and resets `retry_count`. A previous FAILED result is kept as is, and is called again only with `--retry-failed` while `retry_count < ai.max_retry_runs` (3); each such run adds 1. Reordering or deleting rows in a source file changes row-based `lead_ids`; append rows instead. Duplicate detection looks inside one batch only, so a lead repeated across two files is not flagged yet.

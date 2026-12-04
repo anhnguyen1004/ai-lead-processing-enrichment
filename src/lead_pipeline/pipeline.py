@@ -1,12 +1,16 @@
 """Orchestration (FR-12, FR-14..16): run_id, per-record status, bounded retries, logging."""
 
+import json
+from collections import Counter
+from collections.abc import Mapping
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from lead_pipeline.ai_client import AIClient, build_client
 from lead_pipeline.dedupe import detect_duplicates
-from lead_pipeline.enrich import enrich_record
+from lead_pipeline.enrich import ai_input_hash, enrich_record
 from lead_pipeline.ids import assign_lead_ids
 from lead_pipeline.ingest import IngestError, RowIssue, read_csv
 from lead_pipeline.mapping import apply_mapping, map_columns
@@ -24,10 +28,18 @@ from lead_pipeline.normalize import (
     normalize_email,
     normalize_website,
 )
+from lead_pipeline.output import (
+    read_rows,
+    restore_ai_fields,
+    upsert_output,
+    upsert_quarantine,
+    write_review_queue,
+)
+from lead_pipeline.review import assess_review
 from lead_pipeline.scoring import score_record
 from lead_pipeline.validate import validate_record
 
-__all__ = ["BatchResult", "ProcessingStatus", "derive_status", "process_batch"]
+__all__ = ["BatchResult", "ProcessingStatus", "derive_status", "process_batch", "run_pipeline"]
 
 _TEXT_FIELDS = ("first_name", "last_name", "company_name", "job_title", "industry", "source")
 
@@ -38,10 +50,7 @@ class BatchResult:
     quarantined: list[RowIssue] = field(default_factory=list)
     blank_rows: int = 0
     unknown_columns: list[str] = field(default_factory=list)
-
-    @property
-    def ai_calls(self) -> int:
-        return sum(rec.ai_attempts for rec in self.records)
+    ai_calls: int = 0
 
 
 def derive_status(validation: ValidationStatus, duplicate: DuplicateStatus) -> ProcessingStatus:
@@ -82,22 +91,58 @@ def _build_record(
     )
 
 
-def _enrich(rec: LeadRecord, client: AIClient | None, cfg: dict[str, Any]) -> None:
-    """AI enrichment for scored records only; it never changes processing status or score."""
+def _enrich(
+    rec: LeadRecord,
+    client: AIClient | None,
+    cfg: dict[str, Any],
+    prior: Mapping[str, str] | None,
+    retry_failed: bool,
+) -> int:
+    """AI enrichment for scored records only; it never changes processing status or score.
+
+    A previous run's result is reused only when the model input is unchanged (same hash).
+    A previous FAILED result is called again only with ``retry_failed`` and while the
+    record has retry runs left.
+
+    Returns:
+        The number of model calls made for this record in this run.
+    """
     if rec.score is None:
         rec.ai_error = "not_scored"
-    elif client is None:
-        rec.ai_error = "disabled"
-    else:
+        return 0
+    rec.ai_input_hash = ai_input_hash(rec, cfg)
+    if prior is not None and prior.get("ai_input_hash") == rec.ai_input_hash:
         try:
-            enrich_record(rec, client, cfg)
-        except (ValueError, KeyError, TypeError) as exc:
-            rec.ai_status = AIStatus.FAILED
-            rec.ai_error = f"{type(exc).__name__} while enriching"
+            restore_ai_fields(rec, prior)
+        except (ValueError, KeyError):
+            rec.ai_status, rec.retry_count = AIStatus.SKIPPED, 0
+        else:
+            if rec.ai_status in (AIStatus.SUCCESS, AIStatus.UNCERTAIN):
+                return 0
+            if rec.ai_status == AIStatus.FAILED:
+                if not (retry_failed and rec.retry_count < cfg["ai"]["max_retry_runs"]):
+                    return 0
+                rec.retry_count += 1
+            else:
+                rec.ai_status, rec.retry_count = AIStatus.SKIPPED, 0
+    if client is None:
+        rec.ai_error = "disabled"
+        return 0
+    attempts_before = rec.ai_attempts
+    try:
+        enrich_record(rec, client, cfg)
+    except (ValueError, KeyError, TypeError) as exc:
+        rec.ai_status = AIStatus.FAILED
+        rec.ai_error = f"{type(exc).__name__} while enriching"
+    return rec.ai_attempts - attempts_before
 
 
 def process_batch(
-    path: Path, cfg: dict[str, Any], ai_client: AIClient | None = None
+    path: Path,
+    cfg: dict[str, Any],
+    ai_client: AIClient | None = None,
+    previous_rows: Mapping[str, Mapping[str, str]] | None = None,
+    retry_failed: bool = False,
 ) -> BatchResult:
     """Run FR-01..FR-09 on one CSV. A bad record becomes FAILED; it never stops the batch.
 
@@ -106,6 +151,8 @@ def process_batch(
         cfg: Loaded config.
         ai_client: Enrichment client. Defaults to the configured provider, or none when
             AI enrichment is disabled.
+        previous_rows: Output rows of earlier runs by ``lead_id``, used to reuse AI results.
+        retry_failed: Call the AI again for previously FAILED results (bounded, FR-13).
 
     Raises:
         IngestError: File-level problems (unreadable, no header, missing required column).
@@ -122,6 +169,7 @@ def process_batch(
     client = ai_client or build_client(cfg)
     ids = assign_lead_ids(ingested.source_file, row_numbers)
     records: list[LeadRecord] = []
+    ai_calls = 0
     for (row_number, values), lead_id in zip(ingested.rows, ids, strict=True):
         canonical, extras = apply_mapping(values, ingested.header, mapping, list(aliases))
         try:
@@ -156,10 +204,66 @@ def process_batch(
             rec.score_completeness_pct = result.completeness_pct
             rec.missing_factors, rec.score_reasons = result.missing_factors, result.reasons
             rec.rule_version = result.rule_version
-        _enrich(rec, client, cfg)
+        prior = (previous_rows or {}).get(rec.lead_id)
+        ai_calls += _enrich(rec, client, cfg, prior, retry_failed)
+    for rec in records:
+        rec.review_status, rec.review_reasons = assess_review(rec)
     return BatchResult(
         records=records,
         quarantined=ingested.quarantined,
         blank_rows=ingested.blank_rows,
         unknown_columns=mapping.unknown_columns,
+        ai_calls=ai_calls,
     )
+
+
+def run_pipeline(
+    path: Path,
+    cfg: dict[str, Any],
+    output_dir: Path,
+    ai_client: AIClient | None = None,
+    retry_failed: bool = False,
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    """Process one CSV and upsert the results into ``output_dir`` (FR-11, FR-13).
+
+    Writes ``processed_leads.csv`` (keyed by ``lead_id``), ``review_queue.csv``,
+    ``quarantine.csv`` and ``run_summary.json``. Rerunning is safe: rows are replaced by
+    ``lead_id`` and never duplicated, and the input file is only read.
+
+    Returns:
+        The run summary (also written to ``run_summary.json``).
+
+    Raises:
+        IngestError: File-level problems; nothing is written in that case.
+    """
+    processed_at = (now or datetime.now(UTC)).isoformat(timespec="seconds")
+    output_path = output_dir / Path(cfg["io"]["output_path"]).name
+    previous = {key[0]: row for key, row in read_rows(output_path, ("lead_id",)).items()}
+    batch = process_batch(path, cfg, ai_client, previous, retry_failed)
+    rows, inserted, updated = upsert_output(output_path, batch.records, processed_at)
+    queued = write_review_queue(output_dir / "review_queue.csv", rows)
+    upsert_quarantine(output_dir / "quarantine.csv", path.name, batch.quarantined)
+
+    batch_ids = {rec.lead_id for rec in batch.records}
+    summary = {
+        "processed_at": processed_at,
+        "input_file": path.name,
+        "rule_version": cfg["rule_version"],
+        "prompt_version": cfg["prompt_version"],
+        "records_in_batch": len(batch.records),
+        "quarantined_rows": len(batch.quarantined),
+        "blank_rows": batch.blank_rows,
+        "unknown_columns": batch.unknown_columns,
+        "processing_status": dict(Counter(r.processing_status for r in batch.records)),
+        "review_status": dict(Counter(r.review_status for r in batch.records)),
+        "ai_status": dict(Counter(r.ai_status for r in batch.records)),
+        "ai_calls": batch.ai_calls,
+        "rows_inserted": inserted,
+        "rows_updated": updated,
+        "rows_from_other_runs": sum(1 for row in rows if row["lead_id"] not in batch_ids),
+        "total_output_rows": len(rows),
+        "review_queue_rows": queued,
+    }
+    (output_dir / "run_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    return summary
