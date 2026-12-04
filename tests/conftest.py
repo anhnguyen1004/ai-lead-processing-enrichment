@@ -16,8 +16,10 @@ def _base_cfg():
 
 @pytest.fixture
 def cfg(_base_cfg):
-    """Fresh copy of the real config so tests can modify it safely."""
-    return copy.deepcopy(_base_cfg)
+    """Fresh copy of the real config so tests can modify it safely, with the throttle off."""
+    config = copy.deepcopy(_base_cfg)
+    config["ai"]["call_interval_seconds"] = 0
+    return config
 
 
 @pytest.fixture

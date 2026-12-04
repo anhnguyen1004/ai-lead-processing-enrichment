@@ -199,6 +199,19 @@ def test_retry_failed_recovers_and_leaves_other_rows_alone(source, out, cfg):
     assert after["Two"]["ai_status"] == before["Two"]["ai_status"]
 
 
+def test_retry_without_a_client_keeps_the_failure_and_the_retry_budget(
+    source, out, cfg, monkeypatch
+):
+    monkeypatch.delenv("ENABLE_AI_ENRICHMENT", raising=False)
+    cfg["ai"]["enabled"] = False
+    run_pipeline(source, cfg, out, _failing_client(cfg))
+    before = _by_company(out)["One"]
+    run_pipeline(source, cfg, out, retry_failed=True)
+    after = _by_company(out)["One"]
+    assert after["retry_count"] == "0"
+    assert after["ai_status"] == "FAILED" and after["ai_error"] == before["ai_error"]
+
+
 def test_retry_runs_are_bounded_across_runs(source, out, cfg):
     cfg["ai"]["max_retry_runs"] = 2
     run_pipeline(source, cfg, out, _failing_client(cfg))

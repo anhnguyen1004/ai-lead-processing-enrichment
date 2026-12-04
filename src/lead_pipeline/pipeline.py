@@ -9,8 +9,9 @@ from pathlib import Path
 from typing import Any
 
 from lead_pipeline.ai_client import AIClient, build_client
+from lead_pipeline.call_guard import CallGuard
 from lead_pipeline.dedupe import detect_duplicates
-from lead_pipeline.enrich import ai_input_hash, enrich_record
+from lead_pipeline.enrich import CIRCUIT_OPEN, ai_input_hash, enrich_record, has_ai_input
 from lead_pipeline.ids import assign_lead_ids
 from lead_pipeline.ingest import IngestError, RowIssue, read_csv
 from lead_pipeline.mapping import apply_mapping, map_columns
@@ -51,6 +52,8 @@ class BatchResult:
     blank_rows: int = 0
     unknown_columns: list[str] = field(default_factory=list)
     ai_calls: int = 0
+    circuit_open_reason: str = ""
+    ai_blocked_records: int = 0
 
 
 def derive_status(validation: ValidationStatus, duplicate: DuplicateStatus) -> ProcessingStatus:
@@ -93,7 +96,7 @@ def _build_record(
 
 def _enrich(
     rec: LeadRecord,
-    client: AIClient | None,
+    guard: CallGuard | None,
     cfg: dict[str, Any],
     prior: Mapping[str, str] | None,
     retry_failed: bool,
@@ -102,7 +105,8 @@ def _enrich(
 
     A previous run's result is reused only when the model input is unchanged (same hash).
     A previous FAILED result is called again only with ``retry_failed`` and while the
-    record has retry runs left.
+    record has retry runs left. A retry run is counted only if the model could be tried;
+    otherwise the earlier failure is kept.
 
     Returns:
         The number of model calls made for this record in this run.
@@ -122,19 +126,40 @@ def _enrich(
             if rec.ai_status == AIStatus.FAILED:
                 if not (retry_failed and rec.retry_count < cfg["ai"]["max_retry_runs"]):
                     return 0
-                rec.retry_count += 1
             else:
                 rec.ai_status, rec.retry_count = AIStatus.SKIPPED, 0
-    if client is None:
-        rec.ai_error = "disabled"
+    is_retry = rec.ai_status == AIStatus.FAILED
+    if guard is None:
+        if not is_retry:
+            rec.ai_error = "disabled"
         return 0
+    if guard.open_reason:
+        if not has_ai_input(rec):
+            rec.ai_error = "insufficient_input"
+            return 0
+        guard.blocked_records += 1
+        if not is_retry:
+            rec.ai_error = CIRCUIT_OPEN
+        return 0
+    earlier_error = rec.ai_error
+    if is_retry:
+        rec.retry_count += 1
     attempts_before = rec.ai_attempts
     try:
-        enrich_record(rec, client, cfg)
+        enrich_record(rec, guard, cfg)
     except (ValueError, KeyError, TypeError) as exc:
         rec.ai_status = AIStatus.FAILED
         rec.ai_error = f"{type(exc).__name__} while enriching"
-    return rec.ai_attempts - attempts_before
+    calls = rec.ai_attempts - attempts_before
+    if rec.ai_error == CIRCUIT_OPEN:
+        guard.trip("auth_error")
+        guard.blocked_records += 1
+        if is_retry:
+            rec.ai_status, rec.ai_error = AIStatus.FAILED, earlier_error
+            rec.retry_count -= 1
+    elif calls:
+        guard.observe(rec.ai_error)
+    return calls
 
 
 def process_batch(
@@ -167,6 +192,13 @@ def process_batch(
 
     row_numbers = [n for n, _ in ingested.rows]
     client = ai_client or build_client(cfg)
+    guard = None
+    if client is not None:
+        guard = CallGuard(
+            client,
+            interval_seconds=cfg["ai"]["call_interval_seconds"],
+            rate_limit_trip_after=cfg["ai"]["rate_limit_trip_after"],
+        )
     ids = assign_lead_ids(ingested.source_file, row_numbers)
     records: list[LeadRecord] = []
     ai_calls = 0
@@ -205,7 +237,7 @@ def process_batch(
             rec.missing_factors, rec.score_reasons = result.missing_factors, result.reasons
             rec.rule_version = result.rule_version
         prior = (previous_rows or {}).get(rec.lead_id)
-        ai_calls += _enrich(rec, client, cfg, prior, retry_failed)
+        ai_calls += _enrich(rec, guard, cfg, prior, retry_failed)
     for rec in records:
         rec.review_status, rec.review_reasons = assess_review(rec)
     return BatchResult(
@@ -214,6 +246,8 @@ def process_batch(
         blank_rows=ingested.blank_rows,
         unknown_columns=mapping.unknown_columns,
         ai_calls=ai_calls,
+        circuit_open_reason=guard.open_reason if guard else "",
+        ai_blocked_records=guard.blocked_records if guard else 0,
     )
 
 
@@ -259,6 +293,11 @@ def run_pipeline(
         "review_status": dict(Counter(r.review_status for r in batch.records)),
         "ai_status": dict(Counter(r.ai_status for r in batch.records)),
         "ai_calls": batch.ai_calls,
+        "circuit_breaker": {
+            "open": bool(batch.circuit_open_reason),
+            "reason": batch.circuit_open_reason,
+            "records_blocked": batch.ai_blocked_records,
+        },
         "rows_inserted": inserted,
         "rows_updated": updated,
         "rows_from_other_runs": sum(1 for row in rows if row["lead_id"] not in batch_ids),

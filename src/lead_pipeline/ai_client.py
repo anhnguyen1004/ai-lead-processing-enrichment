@@ -12,6 +12,18 @@ class AIClient(Protocol):
         ...
 
 
+def call_error_category(exc: Exception) -> str:
+    """``auth_error``, ``rate_limit``, ``timeout`` or ``call_error``, for any provider SDK."""
+    status = getattr(exc, "status_code", None)
+    if status in (401, 403):
+        return "auth_error"
+    if status == 429:
+        return "rate_limit"
+    if isinstance(exc, TimeoutError) or "Timeout" in type(exc).__name__:
+        return "timeout"
+    return "call_error"
+
+
 class StubAIClient:
     """Offline stand-in used for tests and when AI enrichment is disabled."""
 

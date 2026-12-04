@@ -59,3 +59,7 @@ def validate_config(cfg: dict[str, Any]) -> None:
     categories = cfg["ai"]["industry_categories"]
     if "Other" not in categories:
         raise ConfigError("ai.industry_categories must include 'Other' for abstention")
+    if cfg["ai"]["call_interval_seconds"] < 0:
+        raise ConfigError("ai.call_interval_seconds must not be negative")
+    if cfg["ai"]["rate_limit_trip_after"] < 1:
+        raise ConfigError("ai.rate_limit_trip_after must be at least 1")

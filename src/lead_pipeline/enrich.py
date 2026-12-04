@@ -12,8 +12,10 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from lead_pipeline.ai_client import AIClient
+from lead_pipeline.ai_client import AIClient, call_error_category
 from lead_pipeline.models import AIStatus, LeadRecord
+
+CIRCUIT_OPEN = "circuit_open"
 
 _DATA_START, _DATA_END = "<<<LEAD_DATA", "LEAD_DATA>>>"
 _MARKER_PATTERN = re.compile(r"<<<|>>>|LEAD_DATA")
@@ -138,13 +140,18 @@ def _skip(record: LeadRecord, reason: str) -> None:
     record.ai_error = reason
 
 
+def has_ai_input(record: LeadRecord) -> bool:
+    return bool(record.notes.strip() or record.industry)
+
+
 def enrich_record(record: LeadRecord, client: AIClient, cfg: dict[str, Any]) -> None:
     """Enrich one scored record in place; never raises for provider or output problems.
 
     Retries are bounded by ``ai.max_retries``. A record with no notes and no source industry is
-    skipped without calling the model.
+    skipped without calling the model. An authentication error is not retried and leaves the
+    record SKIPPED with ``CIRCUIT_OPEN``, since the record is not at fault.
     """
-    if not record.notes.strip() and not record.industry:
+    if not has_ai_input(record):
         _skip(record, "insufficient_input")
         return
 
@@ -158,7 +165,11 @@ def enrich_record(record: LeadRecord, client: AIClient, cfg: dict[str, Any]) -> 
         try:
             raw = client.complete_json(prompt, prompt_version=cfg["prompt_version"])
         except Exception as exc:  # providers raise their own types; only the class name is kept
-            failure = f"call_error:{type(exc).__name__}"
+            category = call_error_category(exc)
+            if category == "auth_error":
+                _skip(record, CIRCUIT_OPEN)
+                return
+            failure = f"{category}:{type(exc).__name__}"
             continue
         try:
             result = parse_ai_output(raw, ai["industry_categories"])

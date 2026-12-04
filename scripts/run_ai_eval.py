@@ -14,7 +14,7 @@ from dotenv import load_dotenv
 
 from lead_pipeline.ai_client import ClaudeClient
 from lead_pipeline.config import REPO_ROOT, load_config
-from lead_pipeline.enrich import enrich_record
+from lead_pipeline.enrich import CIRCUIT_OPEN, enrich_record
 from lead_pipeline.models import AIStatus
 from lead_pipeline.pipeline import _build_record
 
@@ -43,6 +43,8 @@ def _enriched(row: dict[str, str], client, cfg):
     canonical.update({INPUT_TO_CANONICAL[k]: v for k, v in row.items() if k in INPUT_TO_CANONICAL})
     rec = _build_record(row["id"], "eval", 0, canonical, {}, cfg)
     enrich_record(rec, client, cfg)
+    if rec.ai_error == CIRCUIT_OPEN:
+        raise SystemExit("authentication failed: check ANTHROPIC_API_KEY; no results to report")
     return rec
 
 

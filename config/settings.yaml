@@ -58,6 +58,8 @@ ai:
   model: claude-haiku-5-5
   max_retries: 2  # extra attempts inside one run
   max_retry_runs: 3  # retry-failed runs allowed per record, counted across runs
+  call_interval_seconds: 0  # minimum gap between call starts; set to the account's rate limit
+  rate_limit_trip_after: 3  # consecutive records failing on 429 before AI calls stop for the run
   timeout_seconds: 30
   max_output_tokens: 600
   max_notes_chars: 500  # notes beyond this are cut before being sent
