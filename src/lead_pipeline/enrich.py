@@ -8,6 +8,7 @@ validation, duplicate status, score or processing status (decisions.md, 2026-11-
 import hashlib
 import json
 import re
+from collections.abc import Callable
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
@@ -144,7 +145,12 @@ def has_ai_input(record: LeadRecord) -> bool:
     return bool(record.notes.strip() or record.industry)
 
 
-def enrich_record(record: LeadRecord, client: AIClient, cfg: dict[str, Any]) -> None:
+def enrich_record(
+    record: LeadRecord,
+    client: AIClient,
+    cfg: dict[str, Any],
+    on_attempt_failed: Callable[[str], None] = lambda category: None,
+) -> None:
     """Enrich one scored record in place; never raises for provider or output problems.
 
     Retries are bounded by ``ai.max_retries``. A record with no notes and no source industry is
@@ -166,15 +172,17 @@ def enrich_record(record: LeadRecord, client: AIClient, cfg: dict[str, Any]) -> 
             raw = client.complete_json(prompt, prompt_version=cfg["prompt_version"])
         except Exception as exc:  # providers raise their own types; only the class name is kept
             category = call_error_category(exc)
+            failure = f"{category}:{type(exc).__name__}"
+            on_attempt_failed(failure)
             if category == "auth_error":
                 _skip(record, CIRCUIT_OPEN)
                 return
-            failure = f"{category}:{type(exc).__name__}"
             continue
         try:
             result = parse_ai_output(raw, ai["industry_categories"])
         except AIOutputError as exc:
             failure = str(exc)
+            on_attempt_failed(failure)
             continue
         reason = _uncertainty_reason(result, record, cfg)
         record.ai_status = AIStatus.UNCERTAIN if reason else AIStatus.SUCCESS

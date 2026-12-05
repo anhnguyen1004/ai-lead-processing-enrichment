@@ -90,7 +90,10 @@ def test_at15_rerun_does_not_duplicate_rows(source, out, cfg):
     second = _rows(out)
     assert len(second) == 3
     assert summary["rows_inserted"] == 0 and summary["rows_updated"] == 3
-    strip = lambda rows: [{k: v for k, v in r.items() if k != "processed_at"} for r in rows]  # noqa: E731
+
+    def strip(rows):
+        return [{k: v for k, v in r.items() if k not in ("processed_at", "run_id")} for r in rows]
+
     assert strip(first) == strip(second)
 
 

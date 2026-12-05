@@ -6,7 +6,14 @@ from pathlib import Path
 
 
 class IngestError(Exception):
-    """File-level failure: the whole input cannot be processed."""
+    """File-level failure: the whole input cannot be processed.
+
+    ``category`` is safe to log; the message may contain paths or file content.
+    """
+
+    def __init__(self, message: str, category: str) -> None:
+        super().__init__(message)
+        self.category = category
 
 
 @dataclass
@@ -43,9 +50,9 @@ def read_csv(path: Path) -> IngestResult:
         with path.open(newline="", encoding="utf-8-sig") as fh:
             lines = list(csv.reader(fh))
     except (OSError, UnicodeDecodeError, csv.Error) as exc:
-        raise IngestError(f"cannot read {path.name}: {exc}") from exc
+        raise IngestError(f"cannot read {path.name}: {exc}", "unreadable_file") from exc
     if not lines or not any(cell.strip() for cell in lines[0]):
-        raise IngestError(f"{path.name}: file is empty or has no header row")
+        raise IngestError(f"{path.name}: file is empty or has no header row", "no_header")
 
     header = lines[0]
     result = IngestResult(source_file=path.name, header=header)

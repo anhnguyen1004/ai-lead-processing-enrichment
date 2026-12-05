@@ -54,6 +54,7 @@ OUTPUT_COLUMNS = (
     "rule_version",
     "prompt_version",
     "processed_at",
+    "run_id",
     "error_message",
 )
 REVIEW_QUEUE_COLUMNS = (
@@ -82,7 +83,7 @@ def _unescape(value: str) -> str:
     return value[1:] if value.startswith("'") and value[1:].startswith(_FORMULA_PREFIXES) else value
 
 
-def record_to_row(record: LeadRecord, processed_at: str) -> dict[str, str]:
+def record_to_row(record: LeadRecord, processed_at: str, run_id: str = "") -> dict[str, str]:
     """Flatten a record to the output columns; lists are joined with ``; ``."""
     values = {
         **record.model_dump(mode="json"),
@@ -94,6 +95,7 @@ def record_to_row(record: LeadRecord, processed_at: str) -> dict[str, str]:
         "potential_use_case": record.ai_potential_use_case,
         "prompt_version": record.ai_prompt_version,
         "processed_at": processed_at,
+        "run_id": run_id,
     }
     return {
         column: _escape("" if values[column] is None else str(values[column]))
@@ -150,7 +152,7 @@ def write_rows_atomic(
 
 
 def upsert_output(
-    path: Path, records: Sequence[LeadRecord], processed_at: str
+    path: Path, records: Sequence[LeadRecord], processed_at: str, run_id: str = ""
 ) -> tuple[list[dict[str, str]], int, int]:
     """Merge records into the output file by ``lead_id`` (FR-13).
 
@@ -167,7 +169,7 @@ def upsert_output(
             updated += 1
         else:
             inserted += 1
-        merged[record.lead_id] = record_to_row(record, processed_at)
+        merged[record.lead_id] = record_to_row(record, processed_at, run_id)
     rows = [merged[lead_id] for lead_id in sorted(merged)]
     write_rows_atomic(path, OUTPUT_COLUMNS, rows)
     return rows, inserted, updated

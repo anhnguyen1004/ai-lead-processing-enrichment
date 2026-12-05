@@ -15,10 +15,14 @@ def _base_cfg():
 
 
 @pytest.fixture
-def cfg(_base_cfg):
-    """Fresh copy of the real config so tests can modify it safely, with the throttle off."""
+def cfg(_base_cfg, tmp_path):
+    """Fresh copy of the real config so tests can modify it safely.
+
+    The throttle is off and logs go to the test's temp folder.
+    """
     config = copy.deepcopy(_base_cfg)
     config["ai"]["call_interval_seconds"] = 0
+    config["io"]["log_path"] = str(tmp_path / "logs")
     return config
 
 

@@ -78,3 +78,4 @@ ai:
 io:
   input_path: data/input/leads.csv
   output_path: data/output/processed_leads.csv
+  log_path: logs  # one folder per input file and run
